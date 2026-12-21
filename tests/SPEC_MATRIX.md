@@ -102,6 +102,7 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 - [x] CRT layers stay behind the text and preserve the pre-effect BIOS and OS colors
 - [x] The power-on display expands to fill the viewport. Boot and console views show the full screen without a bezel or inset frame, while keeping scan lines and static grain
 - [x] Terminal text and inline images have subtle static curvature, strongest toward the corners, with a fine phosphor-dot mask and a soft halo behind the sharp core; output remains selectable and interactive
+- [x] The BIOS cursor uses the same line grid as the log, and the boot and login cursor blocks use the full font size and extend below the baseline without changing line spacing
 - [x] BIOS and system startup lines append to the same log, keeping their horizontal positions as the log scrolls; phosphor glow remains, but viewport curvature and text jitter do not move the boot text
 - [x] Normal boots scroll overflowing log lines smoothly; reduced-motion boots do not animate scrolling
 - [x] Reduced-motion mode disables the instability overlay while keeping the static CRT finish

@@ -575,11 +575,7 @@ input {
 
 .block-cursor {
   display: inline-block;
-  width: 0.62em;
-  height: 1.02em;
-  margin-top: 2px;
-  background: #afb8b1;
-  vertical-align: text-bottom;
+  color: #afb8b1;
   animation: blink 900ms steps(1) infinite;
 }
 
@@ -591,6 +587,31 @@ input {
   background: currentColor;
   vertical-align: -0.14em;
   animation: blink 720ms steps(1) infinite;
+}
+
+.boot-cursor-line {
+  animation: none;
+}
+
+/* Anchor to the baseline without changing the log's line spacing. */
+.block-cursor,
+.boot-cursor-hidden .inline-cursor {
+  position: relative;
+  width: 1ch;
+  height: 0;
+  background: transparent;
+  vertical-align: baseline;
+}
+
+.block-cursor::after,
+.boot-cursor-hidden .inline-cursor::after {
+  position: absolute;
+  right: 0;
+  bottom: -0.38em;
+  left: 0;
+  height: 1em;
+  background: currentColor;
+  content: "";
 }
 
 .terminal-output {

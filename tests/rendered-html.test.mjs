@@ -105,6 +105,8 @@ test("keeps the workstation static and sandboxed", async () => {
   assert.doesNotMatch(globals, /filter:\s*brightness/);
   assert.match(globals, /\.crt-active\.os-boot \.console-scroll\s*\{[^}]*filter:\s*drop-shadow\([^}]*animation:\s*none/s);
   assert.match(globals, /@keyframes crt-signal-jitter/);
+  assert.match(globals, /\.boot-cursor-hidden \.inline-cursor\s*\{[^}]*height:\s*0;[^}]*vertical-align:\s*baseline/s);
+  assert.match(globals, /\.boot-cursor-hidden \.inline-cursor::after\s*\{[^}]*bottom:\s*-0\.38em;[^}]*height:\s*1em/s);
   assert.match(globals, /\.boot-brand\s*\{[^}]*color:\s*#e6e6e6/s);
   assert.match(globals, /\.boot-bios-dim\s*\{[^}]*color:\s*#747874/s);
   assert.match(globals, /\.boot-kernel\s*\{[^}]*color:\s*#aeb5b0/s);

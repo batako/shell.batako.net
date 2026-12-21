@@ -219,7 +219,7 @@ describe("boot and login sequence", () => {
 
     for (const [index, line] of bootLines.entries()) {
       await advance(line.delay - elapsed);
-      const renderedLines = container.querySelectorAll(".boot-line");
+      const renderedLines = container.querySelectorAll(".boot-line:not(.boot-cursor-line)");
       expect(renderedLines).toHaveLength(index + 1);
       if (line.text) expect(renderedLines.item(index).textContent).toBe(line.text);
       elapsed = line.delay;
@@ -369,6 +369,8 @@ describe("boot and login sequence", () => {
     const bootLog = container.querySelector(".boot-sequence");
     expect(bootLog).not.toBeNull();
     expect(bootLog?.querySelector(".boot-status-ok")).not.toBeNull();
+    expect(bootLog?.lastElementChild?.matches("p.boot-line.boot-cursor-line[aria-hidden=true]")).toBe(true);
+    expect(bootLog?.lastElementChild?.firstElementChild?.matches(".block-cursor")).toBe(true);
     expect(container.querySelector(".console-scroll")?.scrollTo).toHaveBeenLastCalledWith(
       expect.objectContaining({ behavior: "smooth" }),
     );

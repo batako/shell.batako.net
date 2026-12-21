@@ -1749,7 +1749,9 @@ export function Terminal() {
               </p>
             ))}
             {visibleBootLines.length > 0 && (
-              <span className="block-cursor" aria-hidden="true" />
+              <p className="boot-line boot-cursor-line" aria-hidden="true">
+                <span className="block-cursor" />
+              </p>
             )}
           </div>
         )}
