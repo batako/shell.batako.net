@@ -1619,12 +1619,17 @@ export function Terminal() {
           aria-label="電源を入れる"
         >
           <span className="power-chassis" aria-hidden="true">
-            <span className="power-vents" />
-            <span className="power-controls">
-              <span className="power-led" />
-              <span className="power-switch">⏻</span>
+            <span className="power-front-panel" />
+            <span className="power-floppy-slot" />
+            <span className="power-badge">
+              <svg className="power-badge-banana" viewBox="0 0 24 24" aria-hidden="true">
+                <g transform="translate(24 0) scale(-1 1)" stroke="#745022" strokeWidth="1.2" strokeLinejoin="round">
+                  <path d="m16.9 7.2-.2-4.5 3.7-.8 1 5.1Z" fill="#6e5934" />
+                  <path d="M17 6.7l4-1c3.3 8.4-3.3 16.2-12.1 16.2-3.4 0-6-1.3-7-3.5l1.4-1.7C10.3 18.5 16 13.1 17 6.7Z" fill="#f5c83f" />
+                  <path d="M4.5 18.9c5.9 2.4 12-1.3 14.4-6.2" fill="none" stroke="#fff0a6" strokeLinecap="round" />
+                </g>
+              </svg>
             </span>
-            <span className="power-base" />
           </span>
           <span className="power-display" aria-hidden="true">
             <span className="power-glass" />

@@ -24,6 +24,7 @@ test("statically renders Batako Studio", async () => {
   assert.match(html, /YUKI\.N&gt;/);
   assert.match(html, /READY\?/);
   assert.match(html, /os-power-off/);
+  assert.match(html, /<svg class="power-badge-banana"/);
   assert.doesNotMatch(html, /\[sound:/);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape/i);
 });
@@ -63,8 +64,18 @@ test("keeps the workstation static and sandboxed", async () => {
   assert.match(globals, /\.crt-active \.crt-instability\s*\{[^}]*animation:/s);
   assert.match(globals, /\.power-stage\s*\{[^}]*position:\s*fixed/s);
   assert.match(globals, /\.power-stage\s*\{[^}]*cursor:\s*default/s);
-  assert.match(globals, /\.power-switch\s*\{[^}]*cursor:\s*pointer/s);
-  assert.match(globals, /\.power-message\s*\{[^}]*gap:\s*clamp\(/s);
+  assert.match(globals, /\.power-display\s*\{[^}]*cursor:\s*pointer/s);
+  assert.match(terminal, /className="power-floppy-slot"/);
+  assert.match(terminal, /className="power-badge"/);
+  assert.match(globals, /--power-case-height:[^;]*13\.6 \/ 9\.6/);
+  assert.doesNotMatch(globals, /\.power-chassis::before\s*\{/);
+  assert.match(globals, /\.power-chassis\s*\{[^}]*left:\s*50%/s);
+  assert.match(globals, /\.power-display\s*\{[^}]*left:\s*50%/s);
+  assert.match(globals, /\.power-chassis::after\s*\{[^}]*feTurbulence[^}]*pointer-events:\s*none/s);
+  assert.doesNotMatch(terminal, /className="power-switch"/);
+  assert.match(globals, /\.power-display::after\s*\{[^}]*repeating-linear-gradient[^}]*pointer-events:\s*none/s);
+  assert.doesNotMatch(globals, /\.power-display::after\s*\{[^}]*animation:/s);
+  assert.match(globals, /\.power-message\s*\{[^}]*gap:\s*clamp\([^}]*text-shadow:/s);
   assert.match(globals, /\.power-message-cursor\s*\{[^}]*animation:\s*power-message-cursor-blink/s);
   assert.match(globals, /\.boot-cursor-hidden,\s*\.boot-cursor-hidden \*\s*\{[^}]*cursor:\s*none\s*!important/s);
   assert.match(globals, /\.os-powering-on \.power-display\s*\{[^}]*width:\s*100vw/s);

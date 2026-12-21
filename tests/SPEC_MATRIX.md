@@ -105,7 +105,8 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 - [x] Normal boots scroll overflowing log lines smoothly; reduced-motion boots do not animate scrolling
 - [x] Reduced-motion mode disables the instability overlay while keeping the static CRT finish
 - [x] Terminal input and sound button have accessible names
-- [x] The power-off screen remains clickable everywhere while only the visible power switch uses the pointer cursor
+- [x] The small intro display has static scan lines and a faint text glow without a static-snow animation; the effect stays inside the screen and does not intercept clicks
+- [x] The power-off scene shows a straight-on view of a centered, textured beige computer with the original case proportions, a recessed CRT and floppy slot, and a fictional badge showing a single banana with a visible stem instead of the Apple mark; it remains clickable everywhere, with a pointer cursor on the display itself
 - [x] Output clicks focus the prompt without scrolling while text selection preserves reading position
 - [x] Printable keyboard input restores prompt focus without stealing copy shortcuts
 - [x] Scrolling away from the bottom pauses automatic following until a command is executed
