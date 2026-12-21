@@ -51,6 +51,7 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 - [x] Markdown falls back to English for every other browser language
 - [x] Language selection does not translate non-Markdown shell files
 - [x] Profile shortcut and favorite words
+- [x] The profile ends with a Staff section in English and Japanese, linking each of the five cats to its inline portrait
 - [x] Skills shortcut and project references
 - [x] Projects listing and shortcut use oldest-first development order; long listings show the initial Git date for each project link
 - [x] Projects shortcut lists all seven projects in English and Japanese, and each URL opens its public destination

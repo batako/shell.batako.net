@@ -162,6 +162,10 @@ describe("boot and login sequence", () => {
 
     runCommand(input, "profile");
     expect(lastOutput(container)).toContain("# プロフィール");
+    expect(lastOutput(container)).toContain("## スタッフ");
+    for (const role of ["給水設備係", "水源調査員", "快適環境調査員", "遊び企画担当", "見守り係"]) {
+      expect(lastOutput(container)).toContain(role);
+    }
     expect(lastOutput(container)).toContain(
       "現実を直視しろ。おれ達にはもう仮想現実しかないんだ。",
     );
@@ -370,6 +374,24 @@ describe("shell commands", () => {
       "open",
       "exit",
     ]);
+  });
+
+  test("links the profile staff to all five inline portraits", async () => {
+    const { container, input } = await renderInteractiveShell();
+    runCommand(input, "profile");
+    const profile = lastOutput(container);
+    expect(profile.indexOf("## Staff")).toBeGreaterThan(profile.indexOf("## Favorite Words"));
+    for (const role of ["Water Supply Technician", "Water Source Scout", "Comfort Researcher", "Play Coordinator", "Lookout"]) {
+      expect(profile).toContain(role);
+    }
+    const names = ["dayan", "vanilla", "maple", "aru", "suguri"];
+    for (const name of names) {
+      expect(screen.getByRole("button", { name: "Show image ~/Pictures/" + name + ".png" })).not.toBeNull();
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "Show image ~/Pictures/suguri.png" }));
+    await finishPointerCommands();
+    expect(container.querySelector(".terminal-portrait")?.getAttribute("src")).toBe("/images/suguri.png");
   });
 
   test("lists and displays all five portraits directly in the terminal", async () => {
