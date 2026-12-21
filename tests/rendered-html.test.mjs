@@ -62,7 +62,7 @@ test("keeps the workstation static and sandboxed", async () => {
     globals,
     /\.completion-candidate-active\s*\{[^}]*background:\s*var\(--ink\)[^}]*color:\s*var\(--black\)/s,
   );
-  assert.match(globals, /\.crt-active \.crt-instability\s*\{[^}]*animation:/s);
+  assert.match(globals, /\.crt-active:not\(\.os-shell\) \.crt-instability\s*\{[^}]*animation:/s);
   assert.match(globals, /\.power-stage\s*\{[^}]*position:\s*fixed/s);
   assert.match(globals, /\.power-stage\s*\{[^}]*cursor:\s*default/s);
   assert.match(globals, /\.power-display\s*\{[^}]*cursor:\s*pointer/s);
@@ -90,12 +90,12 @@ test("keeps the workstation static and sandboxed", async () => {
   assert.match(globals, /\.crt-instability\s*\{[^}]*z-index:\s*1/s);
   assert.doesNotMatch(globals, /\.(?:os-screen|crt-active)::after\b/);
   assert.match(globals, /\.scanlines::after\s*\{[^}]*pointer-events:\s*none[^}]*feTurbulence/s);
-  assert.match(globals, /\.crt-active \.scanlines\s*\{[^}]*opacity:\s*0\.09/s);
+  assert.match(globals, /\.crt-active:not\(\.os-shell\) \.scanlines\s*\{[^}]*opacity:\s*0\.09/s);
   assert.doesNotMatch(
     globals,
-    /\.crt-active \.console-scroll\s*\{[^}]*text-shadow:/s,
+    /\.crt-active:not\(\.os-shell\) \.console-scroll\s*\{[^}]*text-shadow:/s,
   );
-  assert.match(globals, /\.crt-active \.console-scroll\s*\{[^}]*filter:\s*url\("#crt-phosphor-screen"\)/s);
+  assert.match(globals, /\.crt-active:not\(\.os-shell\) \.console-scroll\s*\{[^}]*filter:\s*url\("#crt-phosphor-screen"\)/s);
   assert.match(globals, /\.crt-phosphor-mask\s*\{[^}]*pointer-events:\s*none[^}]*background-size:\s*3px 3px/s);
   assert.match(terminal, /<feDisplacementMap[^>]*in2="curvature"[^>]*result="warped"/);
   assert.match(terminal, /<feGaussianBlur in="warped"/);
@@ -104,6 +104,9 @@ test("keeps the workstation static and sandboxed", async () => {
   assert.equal(displacement.subarray(1, 4).toString(), "PNG");
   assert.doesNotMatch(globals, /filter:\s*brightness/);
   assert.match(globals, /\.crt-active\.os-boot \.console-scroll\s*\{[^}]*filter:\s*drop-shadow\([^}]*animation:\s*none/s);
+  assert.match(globals, /\.os-shell \.crt-instability\s*\{[^}]*display:\s*none/s);
+  assert.match(globals, /\.os-shell \.terminal-output\s*\{[^}]*text-shadow:/s);
+  assert.doesNotMatch(globals, /\.crt-active \.console-scroll\s*\{[^}]*filter:/s);
   assert.match(globals, /@keyframes crt-signal-jitter/);
   assert.match(globals, /\.boot-cursor-hidden \.inline-cursor\s*\{[^}]*height:\s*0;[^}]*vertical-align:\s*baseline/s);
   assert.match(globals, /\.boot-cursor-hidden \.inline-cursor::after\s*\{[^}]*bottom:\s*-0\.38em;[^}]*height:\s*1em/s);

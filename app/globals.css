@@ -49,7 +49,7 @@ input {
     radial-gradient(ellipse at 27% 1%, rgba(190, 215, 195, 0.045), transparent 44%);
 }
 
-.crt-active::before {
+.crt-active:not(.os-shell)::before {
   animation: crt-glow-pulse 1.9s ease-in-out infinite;
 }
 
@@ -402,13 +402,13 @@ input {
   transition: opacity 320ms ease-out;
 }
 
-.crt-active .crt-instability {
+.crt-active:not(.os-shell) .crt-instability {
   animation:
     crt-sync-roll 5.4s linear infinite,
     crt-flicker 170ms steps(2, end) infinite;
 }
 
-.crt-active .scanlines {
+.crt-active:not(.os-shell) .scanlines {
   opacity: 0.09;
   animation: scanline-drift 2.6s linear infinite;
 }
@@ -428,9 +428,18 @@ input {
   background-size: 3px 3px;
 }
 
-.crt-active .console-scroll {
+.crt-active:not(.os-shell) .console-scroll {
   filter: url("#crt-phosphor-screen");
   animation: crt-signal-jitter 4.7s steps(1, end) infinite;
+}
+
+/* Keep the CRT texture static once customers can scroll or type. */
+.os-shell .crt-instability {
+  display: none;
+}
+
+.os-shell .terminal-output {
+  text-shadow: 0 0 1px rgba(169, 210, 177, 0.28);
 }
 
 /* A viewport-fixed curvature map bends rows sideways as they scroll through it.
