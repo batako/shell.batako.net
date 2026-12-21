@@ -79,6 +79,12 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 - [x] Existing `~/...` references in file output use file and directory actions, while URL references animate typing and display the command before navigation without typing audio
 - [x] Mouse-generated commands are retained in shell history
 
+## Pictures
+
+- [x] Pictures lists the five LINE sticker portraits; imgcat and clicking a PNG show the image inline, without leaving the terminal
+- [x] The five image entries in ls -l Pictures show the cats’ known birthdays, with ?? for an unknown day
+- [x] Missing or unsupported images return an error
+
 ## Audio
 
 - [x] CRT wake, POST, login typing, authentication, and initial command triggers

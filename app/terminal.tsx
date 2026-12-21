@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
+import Image from "next/image";
 import { RetroAudio } from "./retro-audio";
 import { navigateCurrentTab } from "./browser-navigation";
 import {
@@ -29,7 +30,14 @@ type FileNode = {
   content?: string;
   localizedContent?: Record<ContentLanguage, string>;
   url?: string;
-  startedOn?: string;
+  listingDate?: string;
+  image?: {
+    src: string;
+    label: Record<ContentLanguage, string>;
+    size: number;
+    width: number;
+    height: number;
+  };
   children?: Record<string, FileNode>;
 };
 
@@ -99,6 +107,7 @@ function entryActionLabel(entry: ListingEntry) {
     if (entry.name === "..") return "Open parent directory";
     return `Open directory ${entry.name}`;
   }
+  if (entry.type === "image") return "Show image " + entry.name;
   if (entry.type === "url") return `Open URL ${entry.name}`;
   return `Read file ${entry.name}`;
 }
@@ -189,6 +198,7 @@ export const COMMANDS = [
   "ls",
   "cd",
   "cat",
+  "imgcat",
   "tree",
   "clear",
   "history",
@@ -326,6 +336,14 @@ function projectReadme(language: ContentLanguage) {
     ]),
     language === "ja" ? "実行例：open ~/Projects/viwelta.url" : "Try: open ~/Projects/viwelta.url",
   ].join("\n");
+}
+
+function portrait(name: string, en: string, ja: string, size: number, width: number, height: number, birthday: string): FileNode {
+  return {
+    type: "image",
+    listingDate: birthday,
+    image: { src: "/images/" + name + ".png", label: { en, ja }, size, width, height },
+  };
 }
 
 const vfs = directory({
@@ -478,7 +496,7 @@ const vfs = directory({
         ...Object.fromEntries(
           projects.map(({ name, url, startedOn }) => [
             name + ".url",
-            { type: "url", url, startedOn } satisfies FileNode,
+            { type: "url", url, listingDate: startedOn } satisfies FileNode,
           ]),
         ),
       }),
@@ -522,7 +540,13 @@ const vfs = directory({
         },
         "blog.url": { type: "url", url: "https://log.batako.net" },
       }),
-      Pictures: directory({}),
+      Pictures: directory({
+        "dayan.png": portrait("dayan", "Dayan", "ダヤン", 218374, 500, 640, "2019-03-17"),
+        "vanilla.png": portrait("vanilla", "Vanilla", "バニラ", 13340, 328, 420, "2019-05-08"),
+        "maple.png": portrait("maple", "Maple", "メイプル", 19454, 328, 420, "2019-08-31"),
+        "aru.png": portrait("aru", "Al", "アル", 15535, 328, 420, "2021-09-11"),
+        "suguri.png": portrait("suguri", "Suguri", "スグリ", 12363, 328, 420, "2021-09"),
+      }),
     }),
   }),
 });
@@ -700,10 +724,11 @@ function treeLines(node: FileNode, prefix = ""): string[] {
 
 function lsEntrySize(node: FileNode) {
   if (node.type === "directory") return 4096;
+  if (node.image) return node.image.size;
   return (node.localizedContent?.en ?? node.content ?? node.url ?? "").length;
 }
 
-const projectDateFormatter = new Intl.DateTimeFormat("en-US", {
+const listingDateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
   year: "numeric",
@@ -717,8 +742,11 @@ function lsLongParts(name: string, node: FileNode) {
   const links = node.type === "directory" ? 2 + directoryCount : 1;
   const mode = node.type === "directory" ? "dr-xr-xr-x" : "-r--r--r--";
   const size = String(lsEntrySize(node)).padStart(6);
-  const date = node.startedOn
-    ? projectDateFormatter.format(new Date(node.startedOn)).replace(",", "")
+  const date = node.listingDate
+    ? listingDateFormatter.formatToParts(new Date(node.listingDate)).map(({ type, value }) => {
+      if (type === "day" && node.listingDate?.length === 7) return "??";
+      return value.replace(",", "");
+    }).join("")
     : "Jul 18  2026";
   return {
     name,
@@ -1086,7 +1114,7 @@ export function Terminal() {
               "",
               "Commands",
               "  pwd  ls  cd  cat  tree  clear  history",
-              "  date  echo  alias  startx  open  exit",
+              "  date  echo  alias  startx  open  imgcat  exit",
               "",
               "Settings",
               "  sound",
@@ -1194,6 +1222,29 @@ export function Terminal() {
             append("error", `cat: ${arg}: Is a directory`);
           else if (node.type === "image") append("text", "Binary file");
           else append("text", nodeContent(node, contentLanguage));
+          break;
+        }
+        case "imgcat": {
+          const arg = args[0];
+          if (!arg || args.length !== 1) {
+            append("error", "Usage: imgcat <image>");
+            break;
+          }
+          const node = nodeAt(targetPath(arg));
+          if (!node) append("error", "imgcat: " + arg + ": No such file or directory");
+          else if (!node.image) append("error", "imgcat: " + arg + ": Not a supported image");
+          else {
+            append("text", (
+              <Image
+                className="terminal-portrait"
+                src={node.image.src}
+                alt={node.image.label[contentLanguage]}
+                width={node.image.width}
+                height={node.image.height}
+                unoptimized
+              />
+            ));
+          }
           break;
         }
         case "tree": {
@@ -1347,7 +1398,7 @@ export function Terminal() {
         });
         return;
       }
-      void runPointerCommands(["cat " + argument]);
+      void runPointerCommands([(entry.type === "image" ? "imgcat " : "cat ") + argument]);
     },
     [runPathAction, runPointerCommands],
   );

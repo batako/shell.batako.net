@@ -357,6 +357,7 @@ describe("shell commands", () => {
       "ls",
       "cd",
       "cat",
+      "imgcat",
       "tree",
       "clear",
       "history",
@@ -369,6 +370,48 @@ describe("shell commands", () => {
       "open",
       "exit",
     ]);
+  });
+
+  test("lists and displays all five portraits directly in the terminal", async () => {
+    const { container, input } = await renderInteractiveShell();
+    const names = ["dayan", "vanilla", "maple", "aru", "suguri"];
+    runCommand(input, "help");
+    expect(lastOutput(container)).toContain("open  imgcat  exit");
+    expect(lastOutput(container)).not.toContain("~/Pictures");
+    runCommand(input, "ls -l Pictures");
+    const datedListing = lastOutput(container);
+    for (const entry of [
+      "Mar 17 2019 dayan.png",
+      "May 8 2019 vanilla.png",
+      "Aug 31 2019 maple.png",
+      "Sep 11 2021 aru.png",
+      "Sep ?? 2021 suguri.png",
+    ]) {
+      expect(datedListing).toContain(entry);
+    }
+
+    for (const name of names) {
+      expect(screen.getByRole("button", { name: "Show image " + name + ".png" })).not.toBeNull();
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "Show image dayan.png" }));
+    await finishPointerCommands();
+    expect(container.querySelector(".terminal-portrait")?.getAttribute("src")).toBe("/images/dayan.png");
+    expect(container.textContent).toContain("imgcat ~/Pictures/dayan.png");
+
+    const restoredInput = screen.getByRole("textbox", { name: "コマンド入力" });
+    for (const name of names.slice(1)) {
+      runCommand(restoredInput, "imgcat ~/Pictures/" + name + ".png");
+      expect(Array.from(container.querySelectorAll(".terminal-portrait")).at(-1)?.getAttribute("src")).toBe("/images/" + name + ".png");
+    }
+    expect(container.querySelectorAll(".terminal-portrait")).toHaveLength(5);
+
+    runCommand(restoredInput, "cat ~/Pictures/dayan.png");
+    expect(lastOutput(container)).toBe("Binary file");
+    runCommand(restoredInput, "imgcat ~/Pictures/missing.png");
+    expect(lastOutput(container)).toContain("No such file or directory");
+    runCommand(restoredInput, "imgcat README.md");
+    expect(lastOutput(container)).toContain("Not a supported image");
   });
 
   test("starts the GUI in the current tab after a short screen transition", async () => {
