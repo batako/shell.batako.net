@@ -118,7 +118,7 @@ describe("RetroAudio", () => {
     const context = FakeAudioContext.latest;
 
     retro.crtWake();
-    retro.postBeep();
+    retro.startupBeep();
     retro.keyTap();
     retro.enter();
     retro.error();
@@ -147,7 +147,7 @@ describe("RetroAudio", () => {
     await expect(retro.unlock()).resolves.toBe(false);
     expect(() => {
       retro.crtWake();
-      retro.postBeep();
+      retro.startupBeep();
       retro.keyTap();
       retro.enter();
       retro.error();

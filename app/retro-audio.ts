@@ -34,7 +34,7 @@ export class RetroAudio {
     return this.context?.state === "running";
   }
 
-  postBeep() {
+  startupBeep() {
     const context = this.ready();
     if (!context || !this.master) return;
     const now = context.currentTime;

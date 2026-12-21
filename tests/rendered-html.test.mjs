@@ -24,6 +24,7 @@ test("statically renders Batako Studio", async () => {
   assert.match(html, /YUKI\.N&gt;/);
   assert.match(html, /READY\?/);
   assert.match(html, /os-power-off/);
+  assert.doesNotMatch(html, /<svg class="power-speed-lines"/);
   assert.match(html, /<svg class="power-badge-banana"/);
   assert.doesNotMatch(html, /\[sound:/);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape/i);
@@ -70,7 +71,7 @@ test("keeps the workstation static and sandboxed", async () => {
   assert.match(globals, /--power-case-height:[^;]*13\.6 \/ 9\.6/);
   assert.doesNotMatch(globals, /\.power-chassis::before\s*\{/);
   assert.match(globals, /\.power-chassis\s*\{[^}]*left:\s*50%/s);
-  assert.match(globals, /\.power-display\s*\{[^}]*left:\s*50%/s);
+  assert.match(globals, /\.power-display\s*\{[^}]*--power-inline-inset:\s*calc\(\(100% - var\(--power-display-width\)\) \/ 2\)/s);
   assert.match(globals, /\.power-chassis::after\s*\{[^}]*feTurbulence[^}]*pointer-events:\s*none/s);
   assert.doesNotMatch(terminal, /className="power-switch"/);
   assert.match(globals, /\.power-display::after\s*\{[^}]*repeating-linear-gradient[^}]*pointer-events:\s*none/s);
@@ -78,8 +79,13 @@ test("keeps the workstation static and sandboxed", async () => {
   assert.match(globals, /\.power-message\s*\{[^}]*gap:\s*clamp\([^}]*text-shadow:/s);
   assert.match(globals, /\.power-message-cursor\s*\{[^}]*animation:\s*power-message-cursor-blink/s);
   assert.match(globals, /\.boot-cursor-hidden,\s*\.boot-cursor-hidden \*\s*\{[^}]*cursor:\s*none\s*!important/s);
-  assert.match(globals, /\.os-powering-on \.power-display\s*\{[^}]*width:\s*100vw/s);
-  assert.match(globals, /\.os-powering-on \.power-display\s*\{[^}]*height:\s*100dvh/s);
+  assert.match(globals, /\.power-display\s*\{[^}]*transition:\s*transform 1120ms/s);
+  assert.match(globals, /\.power-speed-lines\s*\{[^}]*pointer-events:\s*none[^}]*animation:\s*power-speed-burst/s);
+  assert.match(globals, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.power-speed-lines\s*\{[^}]*display:\s*none/);
+  assert.match(globals, /\.os-powering-on \.power-display\s*\{[^}]*transform:[^}]*scale\(/s);
+  assert.match(globals, /\.os-powering-on \.power-display::before\s*\{[^}]*opacity:\s*0/s);
+  assert.match(globals, /\.os-powering-on \.power-glass,\s*\.os-powering-on \.power-display::after\s*\{[^}]*display:\s*none/s);
+  assert.match(globals, /\.os-powering-on \.power-message\s*\{[^}]*text-shadow:\s*none/s);
   assert.doesNotMatch(globals, /\.crt-settled/);
   assert.match(globals, /\.crt-instability\s*\{[^}]*z-index:\s*1/s);
   assert.doesNotMatch(globals, /\.(?:os-screen|crt-active)::after\b/);

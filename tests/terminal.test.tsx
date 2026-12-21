@@ -7,7 +7,7 @@ const audio = vi.hoisted(() => ({
   error: vi.fn(),
   isRunning: vi.fn(() => false),
   keyTap: vi.fn(),
-  postBeep: vi.fn(),
+  startupBeep: vi.fn(),
   suspend: vi.fn(),
   unlock: vi.fn(async () => true),
 }));
@@ -25,7 +25,7 @@ vi.mock("../app/retro-audio", () => ({
     error = audio.error;
     isRunning = audio.isRunning;
     keyTap = audio.keyTap;
-    postBeep = audio.postBeep;
+    startupBeep = audio.startupBeep;
     suspend = audio.suspend;
     unlock = audio.unlock;
   },
@@ -260,7 +260,7 @@ describe("boot and login sequence", () => {
     expect(container.textContent).toContain("owner: batako");
   });
 
-  test("plays the POST beep during the normal boot sequence", async () => {
+  test("plays the startup sound when the zoom ends without another beep at POST completion", async () => {
     vi.mocked(window.matchMedia).mockImplementation((query: string) => ({
       addEventListener: vi.fn(),
       addListener: vi.fn(),
@@ -271,13 +271,45 @@ describe("boot and login sequence", () => {
       removeEventListener: vi.fn(),
       removeListener: vi.fn(),
     }));
-    render(<Terminal />);
+    const { container } = render(<Terminal />);
+    audio.crtWake.mockClear();
+    audio.startupBeep.mockClear();
     await pressPower();
-    await advance(1_200);
-    audio.postBeep.mockClear();
+    const display = container.querySelector(".os-powering-on .power-display")!;
+    await advance(1_119);
+    expect(audio.crtWake).not.toHaveBeenCalled();
+    expect(audio.startupBeep).not.toHaveBeenCalled();
+
+    function finishTransition(propertyName: string) {
+      const event = new Event("transitionend", { bubbles: true });
+      Object.defineProperty(event, "propertyName", { value: propertyName });
+      fireEvent(display, event);
+    }
+    finishTransition("opacity");
+    expect(container.querySelector(".os-powering-on")).not.toBeNull();
+    finishTransition("transform");
+    expect(container.querySelector(".os-boot")).not.toBeNull();
+    expect(audio.crtWake).toHaveBeenCalledTimes(1);
+    expect(audio.startupBeep).toHaveBeenCalledTimes(1);
 
     await advance(3_100);
-    expect(audio.postBeep).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain("POST complete");
+    expect(audio.crtWake).toHaveBeenCalledTimes(1);
+    expect(audio.startupBeep).toHaveBeenCalledTimes(1);
+  });
+
+  test("does not delay visual boot or replay startup audio after a late unlock", async () => {
+    const { container } = render(<Terminal />);
+    audio.crtWake.mockClear();
+    audio.startupBeep.mockClear();
+    let release!: (ready: boolean) => void;
+    audio.unlock.mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+    await pressPower();
+    await advance(350);
+    expect(container.querySelector(".os-boot")).not.toBeNull();
+    await act(async () => release(true));
+    expect(audio.crtWake).not.toHaveBeenCalled();
+    expect(audio.startupBeep).not.toHaveBeenCalled();
   });
 
   test("triggers CRT, login typing, authentication, and initial command sounds", async () => {

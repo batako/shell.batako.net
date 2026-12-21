@@ -819,6 +819,8 @@ export function Terminal() {
   const forceScrollRef = useRef(false);
   const nextId = useRef(resumeXSession ? 2 : 1);
   const initialized = useRef(resumeXSession);
+  const powerDisplayRef = useRef<HTMLSpanElement>(null);
+  const powerAudioReady = useRef(false);
   const powerOnTimer = useRef<number | null>(null);
   const xNavigationTimer = useRef<number | null>(null);
   const pointerCommandTimers = useRef<number[]>([]);
@@ -826,7 +828,6 @@ export function Terminal() {
   const pointerOpenFrame = useRef<number | null>(null);
   const executeRef = useRef<(raw: string, onOpen?: (url: string) => void) => void>(() => {});
   const audioRef = useRef<RetroAudio | null>(null);
-  const previousBootLineCount = useRef(0);
   const booted = phase === "shell";
   const bootTimelineStarted =
     !resumeXSession && phase !== "power-off" && phase !== "powering-on";
@@ -951,17 +952,6 @@ export function Terminal() {
   }, [closed, interactive, phase]);
 
   useEffect(() => {
-    if (!soundOn || visibleBootLines.length <= previousBootLineCount.current) {
-      previousBootLineCount.current = visibleBootLines.length;
-      return;
-    }
-
-    const line = visibleBootLines.at(-1)?.text ?? "";
-    if (line.includes("POST complete")) audioRef.current?.postBeep();
-    previousBootLineCount.current = visibleBootLines.length;
-  }, [soundOn, visibleBootLines]);
-
-  useEffect(() => {
     if (soundOn && audioReady && (loginUser || loginPassword)) {
       audioRef.current?.keyTap();
     }
@@ -1073,19 +1063,40 @@ export function Terminal() {
     window.localStorage.setItem("batako-sound", value ? "on" : "off");
   }, []);
 
+  function finishPowerOn() {
+    if (powerOnTimer.current === null) return;
+    window.clearTimeout(powerOnTimer.current);
+    powerOnTimer.current = null;
+    if (soundOn && powerAudioReady.current) {
+      audioRef.current?.crtWake();
+      audioRef.current?.startupBeep();
+    }
+    setPhase("boot");
+  }
+
   async function powerOn() {
     if (phase !== "power-off") return;
-    setPhase("powering-on");
-    const unlocked = await audioRef.current?.unlock();
-    if (unlocked) setAudioReady(true);
-
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    powerOnTimer.current = window.setTimeout(() => {
-      if (soundOn && unlocked) {
-        audioRef.current?.crtWake();
+    const display = powerDisplayRef.current;
+    if (!reduced && display?.parentElement) {
+      // Measure once; the CSS transform keeps the same layout until boot takes over.
+      const from = display.getBoundingClientRect();
+      const to = display.parentElement.getBoundingClientRect();
+      if (from.width > 0 && from.height > 0) {
+        display.style.setProperty("--power-zoom-x", `${to.left - from.left}px`);
+        display.style.setProperty("--power-zoom-y", `${to.top - from.top}px`);
+        display.style.setProperty("--power-zoom-scale-x", String(to.width / from.width));
+        display.style.setProperty("--power-zoom-scale-y", String(to.height / from.height));
       }
-      setPhase("boot");
-    }, reduced ? 120 : 1200);
+    }
+    setPhase("powering-on");
+    // Reduced motion, test environments and interrupted transitions may not emit an event.
+    powerOnTimer.current = window.setTimeout(finishPowerOn, reduced ? 120 : 1200);
+
+    if (await audioRef.current?.unlock()) {
+      powerAudioReady.current = true;
+      setAudioReady(true);
+    }
   }
 
   const execute = useCallback(
@@ -1631,7 +1642,36 @@ export function Terminal() {
               </svg>
             </span>
           </span>
-          <span className="power-display" aria-hidden="true">
+          {phase === "powering-on" && (
+            <svg className="power-speed-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path
+                d="M72.5,41.4 94.0,43.6 M79.0,47.9 99.5,54.1 M77.0,48.8 95.5,55.6 M75.0,54.0 101.0,69.6 M73.0,55.1 97.0,71.9
+                  M79.5,69.5 102.5,93.4 M74.4,72.6 93.0,98.2 M63.2,70.1 73.0,93.3 M55.1,67.7 60.8,100.0 M53.2,75.6 54.9,95.1
+                  M48.8,73.2 47.8,101.8 M42.1,70.7 35.6,96.9 M35.1,68.3 17.1,103.7 M25.8,76.2 11.2,98.8 M21.5,67.5 5.0,84.0
+                  M23.5,62.0 -0.5,82.9 M25.5,55.5 3.5,70.4 M27.5,49.0 -2.0,62.2 M21.0,44.6 2.0,48.3 M23.0,41.8 6.0,43.6
+                  M25.0,37.3 0.5,35.5 M27.0,32.0 4.5,25.1 M20.5,27.1 -1.0,18.4 M22.5,21.1 3.0,8.5 M30.8,19.1 10.5,-1.9
+                  M34.6,20.7 18.3,1.2 M36.5,15.6 30.0,4.3 M39.3,17.2 31.0,0.0 M44.6,18.7 40.4,3.1 M47.0,20.3 43.6,-1.2
+                  M51.7,15.2 52.6,2.0 M53.9,16.8 57.3,-2.3 M57.9,18.3 64.7,0.8 M60.2,19.9 68.7,3.9 M61.8,21.4 76.6,-0.4
+                  M72.6,16.4 86.3,2.7 M74.2,17.9 96.7,-1.6 M75.0,23.4 98.0,9.0 M73.0,31.5 94.0,24.7 M79.5,31.6 99.5,26.7
+                  M77.5,36.1 95.5,34.2 M75.5,38.1 101.0,37.2"
+                vectorEffect="non-scaling-stroke"
+                strokeWidth="0.75"
+                opacity="0.62"
+              />
+              <path d="M89.0,39.7 108.0,40.0 M89.0,57.2 110.7,67.3 M74.4,68.1 90.5,87.3 M64.6,86.8 71.3,108.8 M33.9,81.0 23.8,107.2 M14.9,65.5 -10.7,84.7 M16.5,49.2 -15.0,58.9 M8.8,31.0 -14.8,26.4 M20.9,14.6 3.3,-0.2 M40.4,12.7 31.2,-12.7 M57.7,12.1 63.8,-9.1 M85.1,12.5 101.9,-0.1 M93.3,31.4 111.1,28.2" vectorEffect="non-scaling-stroke" strokeWidth="0.8" opacity="0.35" />
+              <path d="M80.4,44.9 106.0,49.9 M71.9,58.0 100.6,83.0 M72.0,77.1 88.5,105.7 M45.6,74.7 41.2,110.5 M29.7,65.0 5.7,95.7 M15.9,57.9 -11.2,72.9 M21.0,40.0 -13.0,41.2 M22.6,24.4 -1.2,11.8 M35.3,18.8 18.8,-3.9 M49.2,15.0 48.3,-9.0 M68.4,17.9 84.1,-0.2 M82.0,24.8 106.6,13.8" vectorEffect="non-scaling-stroke" strokeWidth="1.25" />
+            </svg>
+          )}
+          <span
+            className="power-display"
+            ref={powerDisplayRef}
+            aria-hidden="true"
+            onTransitionEnd={(event) => {
+              if (phase === "powering-on" && event.target === event.currentTarget && event.propertyName === "transform") {
+                finishPowerOn();
+              }
+            }}
+          >
             <span className="power-glass" />
             <span className="power-message">
               <span className="power-message-speaker">YUKI.N&gt;</span>

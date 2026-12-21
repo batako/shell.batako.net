@@ -18,8 +18,9 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 - [x] Initial load remains powered off until mouse, touch, or keyboard activation
 - [x] The powered-off display shows the spaced `YUKI.N> READY?_` conversation fragment with a blinking terminal cursor
 - [x] Power input unlocks audio before boot begins
-- [x] The all-in-one CRT display expands to the full viewport before normal boot
-- [x] Reduced-motion mode shortens the power-on transition
+- [x] The all-in-one CRT display expands to the full viewport before normal boot; one transform enlarges the fixed-layout screen so all four edges move in sync in portrait and landscape
+- [x] A short, dense outward sweep of speed lines of varied lengths is visible only during the zoom, stays clear of the center, and does not intercept clicks
+- [x] Reduced-motion mode shortens the power-on transition and hides speed lines
 - [x] Reduced-motion boot reaches the interactive shell
 - [x] Normal boot follows every configured line delay in order
 - [x] Normal boot transitions through refresh, login, authentication, and shell
@@ -88,7 +89,7 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 
 ## Audio
 
-- [x] CRT wake, POST, login typing, authentication, and initial command triggers
+- [x] The CRT wake and startup beep play once as the zoom ends and the boot view opens, not on the click or when POST finishes. A late audio unlock does not replay the cue or delay the boot. Login typing, authentication, and initial command sounds keep their separate triggers
 - [x] Every audible command error uses one shared beep path
 - [x] Muted errors stay silent
 - [x] Sound button mutes and resumes audio
@@ -105,7 +106,7 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 - [x] Normal boots scroll overflowing log lines smoothly; reduced-motion boots do not animate scrolling
 - [x] Reduced-motion mode disables the instability overlay while keeping the static CRT finish
 - [x] Terminal input and sound button have accessible names
-- [x] The small intro display has static scan lines and a faint text glow without a static-snow animation; the effect stays inside the screen and does not intercept clicks
+- [x] The small intro display has static scan lines and a faint text glow without a static-snow animation; the effect stays inside the screen and does not intercept clicks. The scan lines, glass reflection, and text glow are hidden during the zoom, without removing the speed lines or the boot view’s CRT finish
 - [x] The power-off scene shows a straight-on view of a centered, textured beige computer with the original case proportions, a recessed CRT and floppy slot, and a fictional badge showing a single banana with a visible stem instead of the Apple mark; it remains clickable everywhere, with a pointer cursor on the display itself
 - [x] Output clicks focus the prompt without scrolling while text selection preserves reading position
 - [x] Printable keyboard input restores prompt focus without stealing copy shortcuts

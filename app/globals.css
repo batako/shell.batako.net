@@ -101,7 +101,7 @@ input {
     inset 3px 3px 4px rgba(255, 248, 219, 0.54),
     inset -5px -7px 10px rgba(67, 54, 38, 0.35);
   transform: translate(-50%, -50%);
-  transition: opacity 680ms ease, filter 680ms ease;
+  transition: opacity 680ms ease;
 }
 
 .power-front-panel {
@@ -184,36 +184,41 @@ input {
 .power-display {
   position: fixed;
   z-index: 52;
-  top: calc(50% - var(--power-case-height) * 0.175);
-  left: 50%;
+  --power-inline-inset: calc((100% - var(--power-display-width)) / 2);
+  --power-block-inset: calc((100% - var(--power-display-height)) / 2);
+  --power-display-rise: calc(var(--power-case-height) * 0.175);
+  inset:
+    calc(var(--power-block-inset) - var(--power-display-rise))
+    var(--power-inline-inset)
+    calc(var(--power-block-inset) + var(--power-display-rise));
+  --power-bezel-width: clamp(8px, calc(var(--power-case-width) * 0.048), 21px);
   display: block;
-  width: var(--power-display-width);
-  height: var(--power-display-height);
-  overflow: hidden;
-  border: clamp(8px, calc(var(--power-case-width) * 0.048), 21px) solid #b4a383;
+  cursor: pointer;
+  transform-origin: 0 0;
+  transform: translate(0, 0) scale(1, 1);
+  transition: transform 1120ms cubic-bezier(0.45, 0, 0.27, 1);
+  will-change: transform;
+}
+
+.power-display::before {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: var(--power-bezel-width) solid #b4a383;
   border-top-color: #ad9a79;
   border-left-color: #baa989;
   border-right-color: #c4b596;
   border-bottom-color: #e0d2b3;
   border-radius: 2% / 3%;
-  background: #000;
   box-shadow:
     0 -1px 1px rgba(98, 81, 56, 0.47),
     0 1px 1px rgba(248, 237, 213, 0.62);
-  cursor: pointer;
-  transform: translate(-50%, -50%);
-  transition:
-    top 1120ms cubic-bezier(0.72, 0, 0.18, 1),
-    left 1120ms cubic-bezier(0.72, 0, 0.18, 1),
-    width 1120ms cubic-bezier(0.72, 0, 0.18, 1),
-    height 1120ms cubic-bezier(0.72, 0, 0.18, 1),
-    border-width 900ms ease-in,
-    border-radius 900ms ease-in,
-    transform 1120ms cubic-bezier(0.72, 0, 0.18, 1),
-    box-shadow 900ms ease-in;
+  pointer-events: none;
+  content: "";
+  transition: opacity 620ms ease-out;
 }
 
-/* The raster follows the small screen through the zoom, not the cabinet. */
+/* The raster is visible on the small screen before entering it. */
 .power-display::after {
   position: absolute;
   z-index: 3;
@@ -261,8 +266,8 @@ input {
 .power-message {
   position: absolute;
   z-index: 2;
-  top: 12%;
-  left: 7%;
+  top: calc(12% + var(--power-bezel-width) * 0.76);
+  left: calc(7% + var(--power-bezel-width) * 0.86);
   display: inline-flex;
   align-items: baseline;
   gap: clamp(10px, 1.6vw, 20px);
@@ -307,23 +312,40 @@ input {
 
 .os-powering-on .power-chassis {
   opacity: 0;
-  filter: blur(2px);
 }
 
 .os-powering-on .power-display {
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100dvh;
-  border-width: 0;
-  border-radius: 0;
-  box-shadow: none;
-  transform: none;
+  background: #010302;
+  transform:
+    translate(var(--power-zoom-x, 0px), var(--power-zoom-y, 0px))
+    scale(var(--power-zoom-scale-x, 1), var(--power-zoom-scale-y, 1));
+}
+
+.os-powering-on .power-display::before {
+  opacity: 0;
 }
 
 .os-powering-on .power-glass,
 .os-powering-on .power-display::after {
-  border-radius: 0;
+  display: none;
+}
+
+.os-powering-on .power-message {
+  text-shadow: none;
+}
+
+.power-speed-lines {
+  position: fixed;
+  z-index: 53;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #b7d3c3;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 39%;
+  animation: power-speed-burst 1050ms linear both;
 }
 
 .crt-wake {
@@ -725,6 +747,26 @@ input {
   border: 0;
 }
 
+@keyframes power-speed-burst {
+  0%, 14% {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+
+  46% {
+    opacity: 0.63;
+  }
+
+  68% {
+    opacity: 0.44;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.48);
+  }
+}
+
 @keyframes crt-power-on {
   0% {
     opacity: 1;
@@ -892,13 +934,20 @@ input {
     animation-iteration-count: 1 !important;
   }
 
-  .crt-instability {
+  .crt-instability,
+  .power-speed-lines {
     display: none;
   }
 
   .power-chassis,
-  .power-display {
+  .power-display,
+  .power-display::before {
     transition-duration: 0.01ms !important;
+  }
+
+  .os-powering-on .power-display {
+    inset: 0;
+    transform: none;
   }
 
   .power-message-cursor {
