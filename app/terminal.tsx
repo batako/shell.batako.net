@@ -1027,7 +1027,9 @@ export function Terminal() {
     followOutputRef.current = true;
     scroll.scrollTo({
       top: scroll.scrollHeight,
-      behavior: booted ? "smooth" : "auto",
+      behavior: booted || (
+        phase === "boot" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) ? "smooth" : "auto",
     });
   }, [
     booted,
@@ -1637,6 +1639,24 @@ export function Terminal() {
       ) : (
         <>
           <div className="crt-wake" aria-hidden="true" />
+          <svg className="crt-filter-definitions" width="0" height="0" aria-hidden="true">
+            <defs>
+              <filter id="crt-phosphor-screen" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+                {/* The red/green map is neutral at center and stronger toward the corners. */}
+                <feImage href="/images/crt-displacement.png" x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="curvature" />
+                <feDisplacementMap in="SourceGraphic" in2="curvature" scale="22" xChannelSelector="R" yChannelSelector="G" result="warped" />
+                <feGaussianBlur in="warped" stdDeviation="0.85" result="halo" />
+                <feComponentTransfer in="halo" result="softHalo">
+                  <feFuncA type="linear" slope="0.58" />
+                </feComponentTransfer>
+                <feMerge>
+                  <feMergeNode in="softHalo" />
+                  <feMergeNode in="warped" />
+                </feMerge>
+              </filter>
+            </defs>
+          </svg>
+          <div className="crt-phosphor-mask" aria-hidden="true" />
           <div className="scanlines" aria-hidden="true" />
           <div className="crt-instability" aria-hidden="true" />
           {xSessionStarting && <div className="screen-refresh" aria-hidden="true" />}

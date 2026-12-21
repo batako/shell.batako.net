@@ -334,7 +334,12 @@ describe("boot and login sequence", () => {
     await advance(1_200);
 
     await advance(10_599);
-    expect(container.querySelector(".os-boot")).not.toBeNull();
+    const bootLog = container.querySelector(".boot-sequence");
+    expect(bootLog).not.toBeNull();
+    expect(bootLog?.querySelector(".boot-status-ok")).not.toBeNull();
+    expect(container.querySelector(".console-scroll")?.scrollTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({ behavior: "smooth" }),
+    );
     await advance(1);
     expect(container.querySelector(".os-refresh-login")).not.toBeNull();
     await advance(700);

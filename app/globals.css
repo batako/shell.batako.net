@@ -45,24 +45,12 @@ input {
   pointer-events: none;
   content: "";
   background:
-    radial-gradient(circle at 50% 48%, rgba(80, 119, 89, 0.055), transparent 58%),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.012), transparent 40%, rgba(255, 255, 255, 0.01));
+    radial-gradient(ellipse at 47% 45%, rgba(91, 145, 105, 0.11), transparent 72%),
+    radial-gradient(ellipse at 27% 1%, rgba(190, 215, 195, 0.045), transparent 44%);
 }
 
 .crt-active::before {
   animation: crt-glow-pulse 1.9s ease-in-out infinite;
-}
-
-.os-screen::after {
-  position: fixed;
-  z-index: 1;
-  inset: 0;
-  border-radius: 1.4% / 1.8%;
-  box-shadow:
-    inset 0 0 86px rgba(0, 0, 0, 0.58),
-    inset 0 0 14px rgba(255, 255, 255, 0.018);
-  pointer-events: none;
-  content: "";
 }
 
 .power-stage {
@@ -414,9 +402,21 @@ input {
   background: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent 3px,
-    rgba(190, 217, 196, 0.12) 4px
+    transparent 2px,
+    rgba(1, 5, 3, 0.78) 2px,
+    rgba(1, 5, 3, 0.78) 3px
   );
+}
+
+/* A static grain tile avoids constant noise animation or filtering the text. */
+.scanlines::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 96px 96px;
 }
 
 .crt-instability {
@@ -449,8 +449,31 @@ input {
   animation: scanline-drift 2.6s linear infinite;
 }
 
+.crt-filter-definitions {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* A repeating phosphor mask darkens the gaps even on bright raster output. */
+.crt-phosphor-mask {
+  position: fixed;
+  z-index: 9;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 23%, rgba(0, 0, 0, 0.19) 72%);
+  background-size: 3px 3px;
+}
+
 .crt-active .console-scroll {
+  filter: url("#crt-phosphor-screen");
   animation: crt-signal-jitter 4.7s steps(1, end) infinite;
+}
+
+/* A viewport-fixed curvature map bends rows sideways as they scroll through it.
+   Keep the CRT glow and phosphor mask, but leave scrolling boot text on its grid. */
+.crt-active.os-boot .console-scroll {
+  filter: drop-shadow(0 0 0.85px rgba(169, 210, 177, 0.38));
+  animation: none;
 }
 
 .console-scroll {
@@ -908,7 +931,7 @@ input {
     background-position: 0 0;
   }
   to {
-    background-position: 0 4px;
+    background-position: 0 3px;
   }
 }
 

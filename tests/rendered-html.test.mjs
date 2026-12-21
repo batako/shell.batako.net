@@ -71,12 +71,22 @@ test("keeps the workstation static and sandboxed", async () => {
   assert.match(globals, /\.os-powering-on \.power-display\s*\{[^}]*height:\s*100dvh/s);
   assert.doesNotMatch(globals, /\.crt-settled/);
   assert.match(globals, /\.crt-instability\s*\{[^}]*z-index:\s*1/s);
+  assert.doesNotMatch(globals, /\.(?:os-screen|crt-active)::after\b/);
+  assert.match(globals, /\.scanlines::after\s*\{[^}]*pointer-events:\s*none[^}]*feTurbulence/s);
   assert.match(globals, /\.crt-active \.scanlines\s*\{[^}]*opacity:\s*0\.09/s);
   assert.doesNotMatch(
     globals,
     /\.crt-active \.console-scroll\s*\{[^}]*text-shadow:/s,
   );
+  assert.match(globals, /\.crt-active \.console-scroll\s*\{[^}]*filter:\s*url\("#crt-phosphor-screen"\)/s);
+  assert.match(globals, /\.crt-phosphor-mask\s*\{[^}]*pointer-events:\s*none[^}]*background-size:\s*3px 3px/s);
+  assert.match(terminal, /<feDisplacementMap[^>]*in2="curvature"[^>]*result="warped"/);
+  assert.match(terminal, /<feGaussianBlur in="warped"/);
+  assert.match(terminal, /<feMergeNode in="softHalo" \/>\s*<feMergeNode in="warped" \/>/);
+  const displacement = await readFile(new URL("../out/images/crt-displacement.png", import.meta.url));
+  assert.equal(displacement.subarray(1, 4).toString(), "PNG");
   assert.doesNotMatch(globals, /filter:\s*brightness/);
+  assert.match(globals, /\.crt-active\.os-boot \.console-scroll\s*\{[^}]*filter:\s*drop-shadow\([^}]*animation:\s*none/s);
   assert.match(globals, /@keyframes crt-signal-jitter/);
   assert.match(globals, /\.boot-brand\s*\{[^}]*color:\s*#e6e6e6/s);
   assert.match(globals, /\.boot-bios-dim\s*\{[^}]*color:\s*#747874/s);

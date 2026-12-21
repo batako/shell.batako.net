@@ -99,7 +99,11 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 
 - [x] Animated CRT instability remains active through boot, initial `cat README.md`, and user operation
 - [x] CRT layers stay behind the text and preserve the pre-effect BIOS and OS colors
-- [x] Reduced-motion mode disables the instability overlay
+- [x] The power-on display expands to fill the viewport. Boot and console views show the full screen without a bezel or inset frame, while keeping scan lines and static grain
+- [x] Terminal text and inline images have subtle static curvature, strongest toward the corners, with a fine phosphor-dot mask and a soft halo behind the sharp core; output remains selectable and interactive
+- [x] BIOS and system startup lines append to the same log, keeping their horizontal positions as the log scrolls; phosphor glow remains, but viewport curvature and text jitter do not move the boot text
+- [x] Normal boots scroll overflowing log lines smoothly; reduced-motion boots do not animate scrolling
+- [x] Reduced-motion mode disables the instability overlay while keeping the static CRT finish
 - [x] Terminal input and sound button have accessible names
 - [x] The power-off screen remains clickable everywhere while only the visible power switch uses the pointer cursor
 - [x] Output clicks focus the prompt without scrolling while text selection preserves reading position
@@ -107,3 +111,5 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 - [x] Scrolling away from the bottom pauses automatic following until a command is executed
 - [x] Completion list uses listbox and selected-option semantics
 - [x] Completion list and active-candidate CSS contracts are present
+
+Manual compatibility check (unverified): In Safari on iPhone, turn on the display, check that text and inline images have curvature and remain legible, and tap an image shortcut to confirm it still responds.
