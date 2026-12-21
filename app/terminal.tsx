@@ -28,6 +28,7 @@ type FileNode = {
   content?: string;
   localizedContent?: Record<ContentLanguage, string>;
   url?: string;
+  startedOn?: string;
   children?: Record<string, FileNode>;
 };
 
@@ -219,6 +220,113 @@ const directory = (children: Record<string, FileNode>): FileNode => ({
   children,
 });
 
+const projects = [
+  {
+    name: "beary-health",
+    startedOn: "2025-09-29",
+    url: "https://apps.apple.com/jp/app/beary-health/id6754749602",
+    title: {
+      en: "Beary Health",
+      ja: "Beary Health",
+    },
+    description: {
+      en: "An app for logging health checkups and blood test results and charting changes over time.",
+      ja: "健診や血液検査の結果を記録し、数値の推移をグラフで確認できるアプリ。",
+    },
+  },
+  {
+    name: "rn-skia-sprite-animator",
+    startedOn: "2025-11-07",
+    url: "https://github.com/batako/react-native-skia-sprite-animator",
+    title: {
+      en: "RN Skia Sprite Animator",
+      ja: "RN Skia Sprite Animator",
+    },
+    description: {
+      en: "A React Native and Skia library for playing, editing, and saving sprite animations.",
+      ja: "React NativeとSkiaでスプライトアニメーションの再生・編集・保存を組み込むライブラリ。",
+    },
+  },
+  {
+    name: "kali-linux",
+    startedOn: "2026-06-03",
+    url: "https://github.com/batako/kali-linux",
+    title: {
+      en: "kali-linux",
+      ja: "kali-linux",
+    },
+    description: {
+      en: "Kali Linux environment with kali-tools installed",
+      ja: "kali-toolsを導入したKali Linux環境",
+    },
+  },
+  {
+    name: "kali-tools",
+    startedOn: "2026-07-04",
+    url: "https://github.com/batako/kali-tools",
+    title: {
+      en: "kali-tools",
+      ja: "kali-tools",
+    },
+    description: {
+      en: "Reconnaissance workflow wrapper with command output for review",
+      ja: "実コマンドを確認できる偵察作業用ラッパー",
+    },
+  },
+  {
+    name: "req-firefox-extension",
+    startedOn: "2026-07-04",
+    url: "https://github.com/batako/req-firefox-extension",
+    title: {
+      en: "req-firefox-extension",
+      ja: "req-firefox-extension",
+    },
+    description: {
+      en: "Firefox extension that exports files consumed by custom commands",
+      ja: "独自コマンドで利用するファイルを出力するFirefox拡張機能",
+    },
+  },
+  {
+    name: "viwelta",
+    startedOn: "2026-11-17",
+    url: "https://apps.apple.com/jp/app/viwelta-%E3%83%93%E3%82%A8%E3%83%AB%E3%82%BF/id6835807767",
+    title: {
+      en: "Viwelta",
+      ja: "Viwelta（ビエルタ）",
+    },
+    description: {
+      en: "An iPhone and iPad Safari extension for easier reading with shortcuts and auto-scroll.",
+      ja: "Safariでの読書を、ショートカットや自動スクロールで快適にするiPhone・iPad向け拡張機能。",
+    },
+  },
+  {
+    name: "tsuifuda",
+    startedOn: "2026-12-09",
+    url: "https://github.com/tsuifuda",
+    title: {
+      en: "Tsuifuda Passkey Vault",
+      ja: "対札（Tsuifuda Passkey Vault）",
+    },
+    description: {
+      en: "An SDK for encrypting selected database fields and letting authorized users decrypt them with passkeys.",
+      ja: "データベースの指定項目を暗号化し、許可された利用者がパスキーで復号するためのSDK。",
+    },
+  },
+].sort((a, b) => a.startedOn.localeCompare(b.startedOn));
+
+function projectReadme(language: ContentLanguage) {
+  return [
+    language === "ja" ? "# プロジェクト" : "# Projects",
+    "",
+    ...projects.flatMap(({ name, title, description }) => [
+      title[language] + "  ~/Projects/" + name + ".url",
+      "  " + description[language],
+      "",
+    ]),
+    language === "ja" ? "実行例：open ~/Projects/viwelta.url" : "Try: open ~/Projects/viwelta.url",
+  ].join("\n");
+}
+
 const vfs = directory({
   home: directory({
     batako: directory({
@@ -365,46 +473,13 @@ const vfs = directory({
         }),
       }),
       Projects: directory({
-        "README.md": localizedFile({
-          en: [
-            "# Projects",
-            "kali-linux.url             https://github.com/batako/kali-linux",
-            "  Kali Linux environment with kali-tools installed",
-            "",
-            "kali-tools.url             https://github.com/batako/kali-tools",
-            "  Reconnaissance workflow wrapper with command output for review",
-            "",
-            "req-firefox-extension.url  https://github.com/batako/req-firefox-extension",
-            "  Firefox extension that exports files consumed by custom commands",
-            "",
-            "Try: open kali-linux.url",
-          ].join("\n"),
-          ja: [
-            "# プロジェクト",
-            "kali-linux.url             https://github.com/batako/kali-linux",
-            "  kali-toolsを導入したKali Linux環境",
-            "",
-            "kali-tools.url             https://github.com/batako/kali-tools",
-            "  実コマンドを確認できる偵察作業用ラッパー",
-            "",
-            "req-firefox-extension.url  https://github.com/batako/req-firefox-extension",
-            "  独自コマンドで利用するファイルを出力するFirefox拡張機能",
-            "",
-            "実行例：open kali-linux.url",
-          ].join("\n"),
-        }),
-        "kali-linux.url": {
-          type: "url",
-          url: "https://github.com/batako/kali-linux",
-        },
-        "kali-tools.url": {
-          type: "url",
-          url: "https://github.com/batako/kali-tools",
-        },
-        "req-firefox-extension.url": {
-          type: "url",
-          url: "https://github.com/batako/req-firefox-extension",
-        },
+        "README.md": localizedFile({ en: projectReadme("en"), ja: projectReadme("ja") }),
+        ...Object.fromEntries(
+          projects.map(({ name, url, startedOn }) => [
+            name + ".url",
+            { type: "url", url, startedOn } satisfies FileNode,
+          ]),
+        ),
       }),
       Contact: directory({
         "README.md": localizedFile({
@@ -600,6 +675,13 @@ function lsEntrySize(node: FileNode) {
   return (node.localizedContent?.en ?? node.content ?? node.url ?? "").length;
 }
 
+const projectDateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 function lsLongParts(name: string, node: FileNode) {
   const directoryCount = Object.values(node.children ?? {}).filter(
     (child) => child.type === "directory",
@@ -607,9 +689,12 @@ function lsLongParts(name: string, node: FileNode) {
   const links = node.type === "directory" ? 2 + directoryCount : 1;
   const mode = node.type === "directory" ? "dr-xr-xr-x" : "-r--r--r--";
   const size = String(lsEntrySize(node)).padStart(6);
+  const date = node.startedOn
+    ? projectDateFormatter.format(new Date(node.startedOn)).replace(",", "")
+    : "Jul 18  2026";
   return {
     name,
-    prefix: `${mode} ${String(links).padStart(2)} batako batako ${size} Jul 18  2026 `,
+    prefix: `${mode} ${String(links).padStart(2)} batako batako ${size} ${date} `,
   };
 }
 

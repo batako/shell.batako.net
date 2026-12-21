@@ -52,7 +52,8 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 - [x] Language selection does not translate non-Markdown shell files
 - [x] Profile shortcut and favorite words
 - [x] Skills shortcut and project references
-- [x] Projects shortcut and all GitHub URLs
+- [x] Projects listing and shortcut use oldest-first development order; long listings show the initial Git date for each project link
+- [x] Projects shortcut lists all seven projects in English and Japanese, and each URL opens its public destination
 - [x] Contact shortcut and all profile URLs
 - [x] URLs in command output are crawlable links that open in a separate tab
 - [x] Blog remains a URL file and is not a shortcut

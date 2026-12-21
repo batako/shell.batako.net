@@ -169,6 +169,10 @@ describe("boot and login sequence", () => {
     expect(lastOutput(container)).toContain("## セキュリティ学習");
     runCommand(input, "projects");
     expect(lastOutput(container)).toContain("# プロジェクト");
+    expect(lastOutput(container)).toContain("Viwelta（ビエルタ）");
+    expect(lastOutput(container)).toContain("Beary Health");
+    expect(lastOutput(container)).toContain("RN Skia Sprite Animator");
+    expect(lastOutput(container)).toContain("対札（Tsuifuda Passkey Vault）");
     runCommand(input, "contact");
     expect(lastOutput(container)).toContain("# コンタクト");
     runCommand(input, "cat .zshrc");
@@ -627,9 +631,13 @@ describe("shell commands", () => {
     expect(lastOutput(container)).toContain("# Profile");
 
     runCommand(input, "projects");
-    expect(lastOutput(container)).toContain("https://github.com/batako/kali-linux");
-    expect(lastOutput(container)).toContain("https://github.com/batako/kali-tools");
+    expect(lastOutput(container)).toContain("~/Projects/kali-linux.url");
+    expect(lastOutput(container)).toContain("~/Projects/kali-tools.url");
     expect(lastOutput(container)).toContain("req-firefox-extension");
+    expect(lastOutput(container)).toContain("Viwelta");
+    expect(lastOutput(container)).toContain("Beary Health");
+    expect(lastOutput(container)).toContain("RN Skia Sprite Animator");
+    expect(lastOutput(container)).toContain("Tsuifuda Passkey Vault");
 
     runCommand(input, "skills");
     expect(lastOutput(container)).toContain("## Security Learning");
@@ -751,10 +759,41 @@ describe("shell commands", () => {
     expect(lastOutput(container)).toBe("open: missing operand");
   });
 
+  test("lists projects oldest first and shows their development start dates", async () => {
+    const { container, input } = await renderInteractiveShell();
+    const expected = [
+      ["beary-health.url", "Sep 29 2025"],
+      ["rn-skia-sprite-animator.url", "Nov 7 2025"],
+      ["kali-linux.url", "Jun 3 2026"],
+      ["kali-tools.url", "Jul 4 2026"],
+      ["req-firefox-extension.url", "Jul 4 2026"],
+      ["viwelta.url", "Nov 17 2026"],
+      ["tsuifuda.url", "Dec 9 2026"],
+    ];
+    runCommand(input, "ls -l Projects");
+    const entries = lastOutput(container).split("\n").filter((line) => line.endsWith(".url"));
+    expect(entries.map((line) => line.trim().split(/\s+/).at(-1))).toEqual(
+      expected.map(([name]) => name),
+    );
+    expected.forEach(([name, date], index) => {
+      expect(entries[index]).toContain(date + " " + name);
+    });
+
+    runCommand(input, "projects");
+    const summary = lastOutput(container);
+    const positions = expected.map(([name]) => summary.indexOf("~/Projects/" + name));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
   test("opens every configured URL file", async () => {
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
     const { input } = await renderInteractiveShell();
     const urls = [
+      ["Projects/viwelta.url", "https://apps.apple.com/jp/app/viwelta-%E3%83%93%E3%82%A8%E3%83%AB%E3%82%BF/id6835807767"],
+      ["Projects/beary-health.url", "https://apps.apple.com/jp/app/beary-health/id6754749602"],
+      ["Projects/rn-skia-sprite-animator.url", "https://github.com/batako/react-native-skia-sprite-animator"],
+      ["Projects/tsuifuda.url", "https://github.com/tsuifuda"],
       ["Projects/kali-linux.url", "https://github.com/batako/kali-linux"],
       ["Projects/kali-tools.url", "https://github.com/batako/kali-tools"],
       [
