@@ -74,7 +74,7 @@ test("keeps the workstation static and sandboxed", async () => {
   assert.match(globals, /\.power-display\s*\{[^}]*--power-inline-inset:\s*calc\(\(100% - var\(--power-display-width\)\) \/ 2\)/s);
   assert.match(globals, /\.power-chassis::after\s*\{[^}]*feTurbulence[^}]*pointer-events:\s*none/s);
   assert.doesNotMatch(terminal, /className="power-switch"/);
-  assert.match(globals, /\.power-display::after\s*\{[^}]*repeating-linear-gradient[^}]*pointer-events:\s*none/s);
+  assert.match(globals, /\.power-display::after\s*\{[^}]*repeating-linear-gradient[^}]*0\.055[^}]*pointer-events:\s*none/s);
   assert.doesNotMatch(globals, /\.power-display::after\s*\{[^}]*animation:/s);
   assert.match(globals, /\.power-message\s*\{[^}]*gap:\s*clamp\([^}]*text-shadow:/s);
   assert.match(globals, /\.power-message-cursor\s*\{[^}]*animation:\s*power-message-cursor-blink/s);
@@ -90,7 +90,7 @@ test("keeps the workstation static and sandboxed", async () => {
   assert.match(globals, /\.crt-instability\s*\{[^}]*z-index:\s*1/s);
   assert.doesNotMatch(globals, /\.(?:os-screen|crt-active)::after\b/);
   assert.match(globals, /\.scanlines::after\s*\{[^}]*pointer-events:\s*none[^}]*feTurbulence/s);
-  assert.match(globals, /\.crt-active:not\(\.os-shell\) \.scanlines\s*\{[^}]*opacity:\s*0\.09/s);
+  assert.match(globals, /\.scanlines\s*\{[^}]*opacity:\s*0\.03/s);
   assert.doesNotMatch(
     globals,
     /\.crt-active:not\(\.os-shell\) \.console-scroll\s*\{[^}]*text-shadow:/s,

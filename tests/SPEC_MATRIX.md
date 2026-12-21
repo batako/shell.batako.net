@@ -98,7 +98,7 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 
 ## Presentation and accessibility
 
-- [x] Animated CRT instability is limited to startup; the shell uses static scan lines, grain, and phosphor dots
+- [x] Animated CRT instability is limited to startup; the shell uses faint static scan lines, grain, and phosphor dots
 - [x] CRT layers stay behind the text and preserve the pre-effect BIOS and OS colors
 - [x] The power-on display expands to fill the viewport. Boot and console views show the full screen without a bezel or inset frame, while keeping scan lines and static grain
 - [x] The interactive shell has no viewport-wide distortion filter or position jitter, so text, inline images, selections, and links stay in place. A static mask and a subtle text glow preserve the CRT finish
@@ -107,7 +107,7 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 - [x] Normal boots scroll overflowing log lines smoothly; reduced-motion boots do not animate scrolling
 - [x] Reduced-motion mode disables the instability overlay while keeping the static CRT finish
 - [x] Terminal input and sound button have accessible names
-- [x] The small intro display has static scan lines and a faint text glow without a static-snow animation; the effect stays inside the screen and does not intercept clicks. The scan lines, glass reflection, and text glow are hidden during the zoom, without removing the speed lines or the boot view’s CRT finish
+- [x] The small intro display has faint static scan lines and a faint text glow without a static-snow animation; the effect stays inside the screen and does not intercept clicks. The scan lines, glass reflection, and text glow are hidden during the zoom, without removing the speed lines or the boot view’s CRT finish
 - [x] The power-off scene shows a straight-on view of a centered, textured beige computer with the original case proportions, a recessed CRT and floppy slot, and a fictional badge showing a single banana with a visible stem instead of the Apple mark; it remains clickable everywhere, with a pointer cursor on the display itself
 - [x] Output clicks focus the prompt without scrolling while text selection preserves reading position
 - [x] Printable keyboard input restores prompt focus without stealing copy shortcuts
