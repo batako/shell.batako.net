@@ -902,6 +902,45 @@ describe("completion menu", () => {
     expect(screen.getByRole("option", { name: "Projects/" })).not.toBeNull();
   });
 
+  test("completes paths without case sensitivity and preserves the real spelling", async () => {
+    const { container, input } = await renderInteractiveShell();
+
+    fireEvent.change(input, { target: { value: "cat re" } });
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(input.getAttribute("value")).toBe("cat README.md");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(lastOutput(container)).toContain("# workstation");
+
+    fireEvent.change(input, { target: { value: "cat ~/pRoFiLe/rea" } });
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(input.getAttribute("value")).toBe("cat ~/Profile/README.md");
+
+    runCommand(input, "cat readme.md");
+    expect(lastOutput(container)).toBe("cat: readme.md: No such file or directory");
+  });
+
+  test("shows multiple path matches on the first Tab, even with a longer shared prefix", async () => {
+    const { input } = await renderInteractiveShell();
+
+    fireEvent.change(input, { target: { value: "ls ~/pr" } });
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(screen.getByRole("option", { name: "Profile/" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("option", { name: "Projects/" })).not.toBeNull();
+
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(input.getAttribute("value")).toBe("ls ~/Projects/");
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(input.getAttribute("value")).toBe("ls ~/pr");
+    expect(screen.queryByRole("listbox")).toBeNull();
+
+    fireEvent.keyDown(input, { key: "Tab" });
+    fireEvent.keyDown(input, { key: "Tab" });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(input.getAttribute("value")).toBe("ls ~/Projects/");
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
   test("supports arrow navigation, unique matches, and candidate dismissal on input", async () => {
     const { input } = await renderInteractiveShell();
 

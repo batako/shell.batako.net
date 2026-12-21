@@ -61,7 +61,8 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 ## Completion and keyboard
 
 - [x] Command completion finds shared and unique matches
-- [x] Path completion handles files, directories, and hidden files
+- [x] Path completion handles files, directories, and hidden files; it ignores letter case and inserts the stored spelling, including parent directories. Executed commands still require the exact path.
+- [x] Multiple path matches appear on the first Tab even when they share a longer prefix
 - [x] Candidate menu appears directly below the active input
 - [x] Active candidate is highlighted and mirrored into the input
 - [x] Tab, Shift+Tab, and arrow keys cycle candidates

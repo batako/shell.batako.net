@@ -619,6 +619,33 @@ function nodeAt(path: string): FileNode | null {
   return node;
 }
 
+function completionParent(parentPart: string, cwd: string) {
+  let path = parentPart.startsWith("/") ? "/" : cwd;
+  let prefix = "";
+  for (const part of parentPart.match(/[^/]+|\/+/g) ?? []) {
+    if (part.startsWith("/")) {
+      prefix += part;
+    } else if (part === "~" && prefix === "") {
+      path = HOME;
+      prefix += part;
+    } else if (part === "." || part === "..") {
+      path = normalizePath(part, path);
+      prefix += part;
+    } else {
+      const children = nodeAt(path)?.children ?? {};
+      const folded = Object.keys(children).filter(
+        (name) => name.toLowerCase() === part.toLowerCase(),
+      );
+      const canonical = Object.hasOwn(children, part) ? part : folded.length === 1 ? folded[0] : null;
+      if (!canonical || children[canonical].type !== "directory") return null;
+      path = normalizePath(canonical, path);
+      prefix += canonical;
+    }
+  }
+  const parent = nodeAt(path);
+  return parent?.type === "directory" ? { parent, prefix } : null;
+}
+
 function nodeContent(node: FileNode | undefined, language: ContentLanguage) {
   return node?.localizedContent?.[language] ?? node?.content ?? node?.url ?? "[not configured]";
 }
@@ -1396,35 +1423,29 @@ export function Terminal() {
     const slash = partial.lastIndexOf("/");
     const parentPart = slash >= 0 ? partial.slice(0, slash + 1) : "";
     const namePart = slash >= 0 ? partial.slice(slash + 1) : partial;
-    const parent = nodeAt(normalizePath(parentPart || ".", cwd));
-    const matches = Object.keys(parent?.children ?? {})
-      .filter((name) => (namePart.startsWith(".") || !name.startsWith(".")) && name.startsWith(namePart))
-      .sort();
-    if (matches.length === 1) {
-      const match = matches[0];
-      const child = parent?.children?.[match];
-      tokens[tokens.length - 1] = `${parentPart}${match}${child?.type === "directory" ? "/" : ""}`;
-      setInput(tokens.join(" "));
+    const resolved = completionParent(parentPart, cwd);
+    const children = resolved?.parent.children ?? {};
+    const needle = namePart.toLowerCase();
+    const candidates = Object.keys(children)
+      .filter((name) => (namePart.startsWith(".") || !name.startsWith(".")) && name.toLowerCase().startsWith(needle))
+      .sort()
+      .map((name) => {
+        const label = name + (children[name].type === "directory" ? "/" : "");
+        const completedTokens = [...tokens];
+        completedTokens[completedTokens.length - 1] = (resolved?.prefix ?? parentPart) + label;
+        return { label, value: completedTokens.join(" ") };
+      });
+
+    if (candidates.length <= 1) {
+      if (candidates.length === 1) setInput(candidates[0].value);
       setCompletionCandidates([]);
-    } else if (matches.length > 1) {
-      const prefix = commonPrefix(matches);
-      if (prefix.length > namePart.length) {
-        tokens[tokens.length - 1] = `${parentPart}${prefix}`;
-        setInput(tokens.join(" "));
-        setCompletionCandidates([]);
-      } else {
-        const candidates = matches.map((name) => {
-            const label = `${name}${parent?.children?.[name]?.type === "directory" ? "/" : ""}`;
-            const completedTokens = [...tokens];
-            completedTokens[completedTokens.length - 1] = `${parentPart}${label}`;
-            return { label, value: completedTokens.join(" ") };
-          });
-        completionOriginalInput.current = input;
-        setCompletionCandidates(candidates);
-        setSelectedCompletion(0);
-        setInput(candidates[0].value);
-      }
-    } else setCompletionCandidates([]);
+      return;
+    }
+
+    completionOriginalInput.current = input;
+    setCompletionCandidates(candidates);
+    setSelectedCompletion(0);
+    setInput(candidates[0].value);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
