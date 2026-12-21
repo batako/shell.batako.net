@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { RetroAudio } from "./retro-audio";
 import { navigateCurrentTab } from "./browser-navigation";
 import {
@@ -778,8 +779,8 @@ export function Terminal() {
   const xNavigationTimer = useRef<number | null>(null);
   const pointerCommandTimers = useRef<number[]>([]);
   const pointerCommandBusy = useRef(false);
-  const preopenedUrl = useRef<string | null>(null);
-  const executeRef = useRef<(raw: string) => void>(() => {});
+  const pointerOpenFrame = useRef<number | null>(null);
+  const executeRef = useRef<(raw: string, onOpen?: (url: string) => void) => void>(() => {});
   const audioRef = useRef<RetroAudio | null>(null);
   const previousBootLineCount = useRef(0);
   const booted = phase === "shell";
@@ -819,6 +820,7 @@ export function Terminal() {
         window.clearTimeout(powerOnTimer.current);
       }
       pointerCommandTimers.current.forEach(window.clearTimeout);
+      if (pointerOpenFrame.current !== null) window.cancelAnimationFrame(pointerOpenFrame.current);
     },
     [],
   );
@@ -1041,7 +1043,7 @@ export function Terminal() {
   }
 
   const execute = useCallback(
-    (raw: string) => {
+    (raw: string, onOpen?: (url: string) => void) => {
       forceScrollRef.current = true;
       const executionCwd = cwdRef.current;
       const executionPrompt = `batako@workstation:${displayPath(executionCwd)}$`;
@@ -1248,7 +1250,7 @@ export function Terminal() {
           if (!node) append("error", `open: ${arg}: No such file or directory`);
           else if (node.type === "url" && node.url) {
             append("text", `Opening ${node.url}`);
-            if (preopenedUrl.current === node.url) preopenedUrl.current = null;
+            if (onOpen) onOpen(node.url);
             else window.open(node.url, "_blank", "noopener,noreferrer");
           } else if (node.type === "url") append("error", "open: URL not configured");
           else append("error", "open: unsupported file type");
@@ -1268,8 +1270,8 @@ export function Terminal() {
   }, [execute]);
 
   const runPointerCommands = useCallback(
-    async (commands: string[]) => {
-      if (pointerCommandBusy.current || !interactive || closed) return;
+    async (commands: string[], onOpen?: (url: string) => void) => {
+      if (pointerCommandBusy.current || pointerOpenFrame.current !== null || !interactive || closed) return;
       pointerCommandBusy.current = true;
       setInteractive(false);
       setCompletionCandidates([]);
@@ -1285,14 +1287,25 @@ export function Terminal() {
       try {
         for (const command of commands) {
           setInput("");
+          // Keep the link animation short enough to retain the click activation.
+          const keyInterval = onOpen ? Math.min(42, 650 / Math.max(command.length, 1)) : 42;
           await wait(70);
           for (let index = 0; index < command.length; index += 1) {
             setInput(command.slice(0, index + 1));
-            await wait(42);
+            await wait(keyInterval);
           }
           await wait(100);
-          setInput("");
-          executeRef.current(command);
+          if (onOpen) {
+            flushSync(() => {
+              setInput("");
+              executeRef.current(command, onOpen);
+            });
+            const scroll = scrollRef.current;
+            if (scroll) scroll.scrollTo({ top: scroll.scrollHeight, behavior: "instant" });
+          } else {
+            setInput("");
+            executeRef.current(command);
+          }
           await wait(140);
         }
       } finally {
@@ -1323,28 +1336,20 @@ export function Terminal() {
 
       const argument = displayPath(entry.path);
       if (entry.type === "url" && entry.url) {
-        window.open(entry.url, "_blank", "noopener,noreferrer");
-        preopenedUrl.current = entry.url;
-        void runPointerCommands([`open ${argument}`]);
+        void runPointerCommands(["open " + argument], (url) => {
+          // Allow the command output to paint before switching to the new tab.
+          pointerOpenFrame.current = window.requestAnimationFrame(() => {
+            pointerOpenFrame.current = window.requestAnimationFrame(() => {
+              pointerOpenFrame.current = null;
+              window.open(url, "_blank", "noopener,noreferrer");
+            });
+          });
+        });
         return;
       }
-      void runPointerCommands([`cat ${argument}`]);
+      void runPointerCommands(["cat " + argument]);
     },
     [runPathAction, runPointerCommands],
-  );
-
-  const runInlinePathAction = useCallback(
-    (entry: ListingEntry) => {
-      if (entry.type !== "url" || !entry.url) {
-        runListingAction(entry);
-        return;
-      }
-
-      window.open(entry.url, "_blank", "noopener,noreferrer");
-      preopenedUrl.current = entry.url;
-      executeRef.current(`open ${displayPath(entry.path)}`);
-    },
-    [runListingAction],
   );
 
   useEffect(() => {
@@ -1665,7 +1670,7 @@ export function Terminal() {
                     {typeof output.content === "string" ? (
                       <LinkifiedText
                         text={output.content}
-                        onPathActivate={interactive ? runInlinePathAction : undefined}
+                        onPathActivate={interactive ? runListingAction : undefined}
                       />
                     ) : (
                       output.content

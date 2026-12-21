@@ -515,14 +515,22 @@ describe("shell commands", () => {
   });
 
   test("opens URL files once and records every mouse command in history", async () => {
-    const open = vi.spyOn(window, "open").mockImplementation(() => null);
     const { container } = await renderInteractiveShell();
+    const open = vi.spyOn(window, "open").mockImplementation(() => {
+      expect(container.textContent).toContain("open ~/Projects/kali-tools.url");
+      expect(lastOutput(container)).toContain("Opening https://github.com/batako/kali-tools");
+      return null;
+    });
     fireEvent.click(screen.getAllByRole("button", { name: "List ~" }).at(-1)!);
     await finishPointerCommands();
     fireEvent.click(screen.getByRole("button", { name: "Open directory Projects" }));
     await finishPointerCommands();
 
     fireEvent.click(screen.getByRole("button", { name: "Open URL kali-tools.url" }));
+    expect(open).not.toHaveBeenCalled();
+    await advance(90);
+    expect(container.querySelector(".auto-input")?.textContent).toMatch(/^o/);
+    expect(open).not.toHaveBeenCalled();
     await finishPointerCommands();
     expect(open).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledWith(
@@ -541,8 +549,12 @@ describe("shell commands", () => {
   });
 
   test("opens virtual path references rendered inside file output", async () => {
-    const open = vi.spyOn(window, "open").mockImplementation(() => null);
     const { container, input } = await renderInteractiveShell();
+    const open = vi.spyOn(window, "open").mockImplementation(() => {
+      expect(container.textContent).toContain("open ~/Projects/kali-tools.url");
+      expect(lastOutput(container)).toContain("Opening https://github.com/batako/kali-tools");
+      return null;
+    });
     runCommand(input, "skills");
     audio.keyTap.mockClear();
 
@@ -562,20 +574,18 @@ describe("shell commands", () => {
       screen.getByRole("button", { name: "Open URL ~/Projects/kali-tools.url" }),
     );
 
+    expect(open).not.toHaveBeenCalled();
+    expect(audio.keyTap).not.toHaveBeenCalled();
+    await advance(90);
+    expect(container.querySelector(".auto-input")?.textContent).toMatch(/^o/);
+    expect(open).not.toHaveBeenCalled();
+    await finishPointerCommands();
     expect(open).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledWith(
       "https://github.com/batako/kali-tools",
       "_blank",
       "noopener,noreferrer",
     );
-    expect(audio.keyTap).not.toHaveBeenCalled();
-    expect(container.querySelector(".auto-input")).toBeNull();
-    expect(
-      Array.from(container.querySelectorAll(".output-command")).some((row) =>
-        row.textContent?.includes("open ~/Projects/kali-tools.url"),
-      ),
-    ).toBe(true);
-    expect(lastOutput(container)).toContain("Opening https://github.com/batako/kali-tools");
   });
 
   test("navigates and reads the virtual file system", async () => {
