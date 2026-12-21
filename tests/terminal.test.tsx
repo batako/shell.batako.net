@@ -538,21 +538,24 @@ describe("shell commands", () => {
     await finishPointerCommands();
     expect(
       Array.from(container.querySelectorAll(".output-command")).filter((row) =>
-        row.textContent?.includes("ls -la"),
+        row.textContent?.endsWith("ls -l"),
       ),
     ).toHaveLength(1);
-    expect(lastOutput(container)).toContain(".zshrc");
+    expect(lastOutput(container)).not.toContain(".zshrc");
     expect(screen.getByRole("button", { name: "Open directory Projects" })).not.toBeNull();
-    expect(screen.getByRole("button", { name: "Open parent directory" })).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Open parent directory" })).toBeNull();
     expect(screen.getByRole("textbox", { name: "コマンド入力" })).not.toBeNull();
 
+    runCommand(screen.getByRole("textbox", { name: "コマンド入力" }), "ls -la");
+    expect(lastOutput(container)).toContain(".zshrc");
     fireEvent.click(screen.getByRole("button", { name: "List current directory" }));
     await finishPointerCommands();
     expect(
       Array.from(container.querySelectorAll(".output-command")).filter((row) =>
-        row.textContent?.includes("ls -la"),
+        row.textContent?.endsWith("ls -l"),
       ),
     ).toHaveLength(2);
+    expect(lastOutput(container)).not.toContain(".zshrc");
   });
 
   test("navigates directories, returns through dot-dot, and reads files by mouse", async () => {
@@ -565,6 +568,7 @@ describe("shell commands", () => {
     expect(container.textContent).toContain("batako@workstation:~/Projects$");
     expect(lastOutput(container)).toContain("kali-tools.url");
 
+    runCommand(screen.getByRole("textbox", { name: "コマンド入力" }), "ls -la");
     fireEvent.click(screen.getAllByRole("button", { name: "Open parent directory" }).at(-1)!);
     await finishPointerCommands();
     expect(container.textContent).toContain("batako@workstation:~$");
@@ -608,7 +612,8 @@ describe("shell commands", () => {
     const input = screen.getByRole("textbox", { name: "コマンド入力" });
     runCommand(input, "history");
     const historyOutput = lastOutput(container);
-    expect(historyOutput).toContain("ls -la");
+    expect(historyOutput).toContain("ls -l");
+    expect(historyOutput).not.toContain("ls -la");
     expect(historyOutput).toContain("cd ~/Projects");
     expect(historyOutput).toContain("open ~/Projects/kali-tools.url");
   });

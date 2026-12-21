@@ -1387,8 +1387,8 @@ export function Terminal() {
     (path: string) => {
       const commands =
         path === cwd
-          ? ["ls -la"]
-          : [`cd ${displayPath(path)}`, "ls -la"];
+          ? ["ls -l"]
+          : [`cd ${displayPath(path)}`, "ls -l"];
       void runPointerCommands(commands);
     },
     [cwd, runPointerCommands],

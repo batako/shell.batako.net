@@ -72,10 +72,10 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 
 ## Mouse operation
 
-- [x] Clicking the current prompt path types and runs `ls -la`
+- [x] Clicking the current prompt path types and runs `ls -l` without hidden entries
 - [x] Repeated clicks during mouse command typing do not start duplicate commands
 - [x] Listing actions support the current directory, parent directory, child directories, and prompt ancestors
-- [x] Directory actions visibly run `cd` followed by `ls -la`
+- [x] Directory actions visibly run `cd` followed by `ls -l`; manually entered `ls -la` still shows hidden entries
 - [x] File actions visibly run `cat`, and URL actions animate typing and render the `open` command and its output before opening a separate tab
 - [x] Existing `~/...` references in file output use file and directory actions, while URL references animate typing and display the command before navigation without typing audio
 - [x] Mouse-generated commands are retained in shell history
