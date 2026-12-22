@@ -32,6 +32,7 @@ vi.mock("../app/retro-audio", () => ({
 }));
 
 import { bootLines, COMMANDS, GUI_URL, Terminal } from "../app/terminal";
+import { version } from "../package.json";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -234,7 +235,7 @@ describe("boot and login sequence", () => {
     await advance(0);
     expect(container.querySelector(".os-screen")?.classList.contains("crt-active")).toBe(true);
     expect(container.querySelector(".crt-instability")).not.toBeNull();
-    expect(container.textContent).toContain("BATKO SYSTEMS BIOS v1.0.0");
+    expect(container.textContent).toContain(`BATKO SYSTEMS BIOS v${version}`);
     expect(container.querySelector(".boot-status-ok")?.textContent).toBe("[  OK  ]");
 
     await advance(500);
@@ -242,6 +243,7 @@ describe("boot and login sequence", () => {
 
     await advance(200);
     expect(container.textContent).toContain("Debian GNU/Linux 13 workstation tty1");
+    expect(container.textContent).toContain(`shell.batako.net v${version}`);
     expect(container.textContent).toContain("workstation login: batako");
     expect(container.textContent).toContain("Password: ********");
 
@@ -951,6 +953,7 @@ describe("shell commands", () => {
 
     runCommand(input, "exit");
     expect(container.textContent).toContain("logout");
+    expect(container.textContent).toContain(`shell.batako.net v${version}`);
     expect(screen.queryByRole("textbox", { name: "コマンド入力" })).toBeNull();
   });
 

@@ -44,7 +44,12 @@ test("keeps the workstation static and sandboxed", async () => {
   ]);
 
   assert.match(terminal, /const vfs = directory/);
-  assert.match(terminal, /BATKO SYSTEMS BIOS v1\.0\.0/);
+  assert.match(terminal, /import \{ version \} from "\.\.\/package\.json";/);
+  assert.match(terminal, /BATKO SYSTEMS BIOS v\$\{version\}/);
+  assert.match(terminal, /shell\.batako\.net v\$\{version\}/);
+  const lockfile = JSON.parse(await readFile(new URL("../package-lock.json", import.meta.url), "utf8"));
+  assert.equal(lockfile.version, JSON.parse(packageJson).version);
+  assert.equal(lockfile.packages[""].version, JSON.parse(packageJson).version);
   assert.match(terminal, /Firmware Core: SeaBIOS-compatible/);
   assert.match(terminal, /Debian GNU\/Linux 13 workstation tty1/);
   assert.match(terminal, /VirtIO Block Device \/dev\/vda/);

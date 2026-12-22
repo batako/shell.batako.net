@@ -6,6 +6,7 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 
 - [x] Production build completes
 - [x] Package metadata identifies the private application as `shell.batako.net`
+- [x] Release tags match the package version as `v<version>` in CI
 - [x] Server rendering returns Batako Studio HTML
 - [x] Page metadata uses the `cat README.md # Batako` shell title and explicitly serves the terminal favicon
 - [x] Metadata resolves a self-referencing canonical URL to `https://shell.batako.net/`
@@ -24,6 +25,7 @@ Every current user-operable behavior must have a checked test entry. CI fails if
 - [x] Reduced-motion boot reaches the interactive shell
 - [x] Normal boot follows every configured line delay in order
 - [x] Normal boot transitions through refresh, login, authentication, and shell
+- [x] BIOS, login, and logout display the application release from package metadata without changing the simulated Debian or Linux version
 - [x] systemd status labels use a dedicated colored span
 - [x] Initial `cat README.md` command is typed and rendered
 - [x] Initial `cat README.md` completion focuses the rendered terminal input

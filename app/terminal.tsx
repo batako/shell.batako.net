@@ -12,6 +12,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
+import { version } from "../package.json";
 import { RetroAudio } from "./retro-audio";
 import { navigateCurrentTab } from "./browser-navigation";
 import {
@@ -567,8 +568,10 @@ const vfs = directory({
   }),
 });
 
+const shellRelease = `shell.batako.net v${version}`;
+
 export const bootLines: BootLine[] = [
-  { text: "BATKO SYSTEMS BIOS v1.0.0", delay: 1100, tone: "brand" },
+  { text: `BATKO SYSTEMS BIOS v${version}`, delay: 1100, tone: "brand" },
   { text: "Copyright (C) 2026 Batako Studio", delay: 1220, tone: "bios-dim" },
   { text: "", delay: 1320 },
   { text: "Firmware Core: SeaBIOS-compatible", delay: 1410, tone: "bios-dim" },
@@ -1337,7 +1340,7 @@ export function Terminal() {
           break;
         }
         case "exit":
-          append("system", "logout\nDebian GNU/Linux 13 workstation tty1");
+          append("system", `logout\nDebian GNU/Linux 13 workstation tty1\n${shellRelease}`);
           setClosed(true);
           break;
       }
@@ -1765,7 +1768,7 @@ export function Terminal() {
         {phase === "login" && (
           <div className="login-sequence" aria-live="polite">
             <p className="boot-line boot-brand">Debian GNU/Linux 13 workstation tty1</p>
-            <p className="boot-line">{"\u00a0"}</p>
+            <p className="boot-line boot-dim">{shellRelease}</p>
             <p className="boot-line boot-login">
               workstation login: {loginUser}
               {loginStep === "username" && <TypingCursor />}
